@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Arabic/English content QA task tracker built with HTML, CSS and vanilla JavaScript.">
+  <title>QA Task Tracker | متتبع مهام مراجعة المحتوى</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">تخطَّ إلى المحتوى</a>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">✓</div>
+      <div>
+        <h1 data-i18n="appTitle">متتبع مهام مراجعة المحتوى</h1>
+        <p data-i18n="appSub">تنظيم مهام التقييم والمراجعة بالعربية والإنجليزية</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="langToggle" class="btn btn-ghost" type="button" aria-label="Switch language">English</button>
+      <button id="exportBtn" class="btn btn-ghost" type="button" data-i18n="exportCsv">تصدير CSV</button>
+      <button id="clearDoneBtn" class="btn btn-ghost" type="button" data-i18n="clearDone">حذف المكتملة</button>
+    </div>
+  </header>
+
+  <main id="main" class="layout">
+    <section class="stats" aria-label="Statistics">
+      <article class="stat"><span class="stat-num" id="statTotal">0</span><span data-i18n="total">إجمالي المهام</span></article>
+      <article class="stat"><span class="stat-num" id="statDone">0</span><span data-i18n="done">مكتملة</span></article>
+      <article class="stat"><span class="stat-num" id="statReview">0</span><span data-i18n="inReview">قيد المراجعة</span></article>
+      <article class="stat"><span class="stat-num" id="statOverdue">0</span><span data-i18n="overdue">متأخرة</span></article>
+      <article class="stat stat-wide">
+        <div class="progress-head"><span data-i18n="completion">نسبة الإنجاز</span><strong id="statPct">0%</strong></div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel form-panel" aria-labelledby="formTitle">
+      <h2 id="formTitle" data-i18n="addTask">إضافة مهمة مراجعة</h2>
+      <form id="taskForm" novalidate>
+        <input type="hidden" id="taskId">
+        <div class="field field-wide">
+          <label for="title" data-i18n="title">عنوان المهمة *</label>
+          <input id="title" name="title" type="text" maxlength="120" required
+                 placeholder="مثال: مراجعة ردود عربية — دفعة 12" autocomplete="off">
+          <p class="error" id="titleError" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="category" data-i18n="category">النوع</label>
+          <select id="category" name="category">
+            <option value="ai-response" data-i18n="catAi">تقييم ردود AI</option>
+            <option value="video-image" data-i18n="catVideo">مراجعة فيديو/صورة</option>
+            <option value="audio" data-i18n="catAudio">جودة صوت وتفريغ</option>
+            <option value="document" data-i18n="catDoc">مراجعة مستندات</option>
+            <option value="data" data-i18n="catData">بيانات وExcel</option>
+            <option value="other" data-i18n="catOther">أخرى</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="language" data-i18n="language">لغة المحتوى</label>
+          <select id="language" name="language">
+            <option value="arabic" data-i18n="langAr">العربية</option>
+            <option value="english" data-i18n="langEn">الإنجليزية</option>
+            <option value="both" data-i18n="langBoth">العربية والإنجليزية</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="priority" data-i18n="priority">الأولوية</label>
+          <select id="priority" name="priority">
+            <option value="high" data-i18n="priHigh">عالية</option>
+            <option value="medium" selected data-i18n="priMed">متوسطة</option>
+            <option value="low" data-i18n="priLow">منخفضة</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="status" data-i18n="status">الحالة</label>
+          <select id="status" name="status">
+            <option value="todo" data-i18n="stTodo">لم تبدأ</option>
+            <option value="in-progress" data-i18n="stProg">جارية</option>
+            <option value="review" data-i18n="stReview">قيد المراجعة</option>
+            <option value="done" data-i18n="stDone">مكتملة</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="due" data-i18n="due">تاريخ الاستحقاق</label>
+          <input id="due" name="due" type="date">
+        </div>
+        <div class="field field-wide">
+          <label for="notes" data-i18n="notes">ملاحظات</label>
+          <textarea id="notes" name="notes" rows="2" maxlength="400"
+                    placeholder="معايير القبول، رابط الملف، ملاحظات الجودة…"></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="submitBtn" data-i18n="add">إضافة المهمة</button>
+          <button class="btn btn-ghost" type="button" id="cancelEditBtn" hidden data-i18n="cancel">إلغاء التعديل</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel list-panel" aria-labelledby="listTitle">
+      <div class="list-head">
+        <h2 id="listTitle" data-i18n="tasks">المهام</h2>
+        <span class="count" id="visibleCount"></span>
+      </div>
+      <div class="toolbar" role="search">
+        <div class="field grow">
+          <label for="search" data-i18n="search">بحث</label>
+          <input id="search" type="search" placeholder="ابحث بالعنوان أو الملاحظات…" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="filterStatus" data-i18n="status">الحالة</label>
+          <select id="filterStatus">
+            <option value="all" data-i18n="all">الكل</option>
+            <option value="todo" data-i18n="stTodo">لم تبدأ</option>
+            <option value="in-progress" data-i18n="stProg">جارية</option>
+            <option value="review" data-i18n="stReview">قيد المراجعة</option>
+            <option value="done" data-i18n="stDone">مكتملة</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filterCategory" data-i18n="category">النوع</label>
+          <select id="filterCategory">
+            <option value="all" data-i18n="all">الكل</option>
+            <option value="ai-response" data-i18n="catAi">تقييم ردود AI</option>
+            <option value="video-image" data-i18n="catVideo">مراجعة فيديو/صورة</option>
+            <option value="audio" data-i18n="catAudio">جودة صوت وتفريغ</option>
+            <option value="document" data-i18n="catDoc">مراجعة مستندات</option>
+            <option value="data" data-i18n="catData">بيانات وExcel</option>
+            <option value="other" data-i18n="catOther">أخرى</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sortBy" data-i18n="sort">الترتيب</label>
+          <select id="sortBy">
+            <option value="due" data-i18n="sortDue">الأقرب استحقاقًا</option>
+            <option value="priority" data-i18n="sortPri">الأعلى أولوية</option>
+            <option value="newest" data-i18n="sortNew">الأحدث</option>
+            <option value="title" data-i18n="sortTitle">العنوان</option>
+          </select>
+        </div>
+      </div>
+      <p class="empty" id="emptyState" hidden data-i18n="empty">لا توجد مهام مطابقة. جرّب تغيير البحث أو عوامل التصفية.</p>
+      <ul class="task-list" id="taskList"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p data-i18n="footer">تُحفظ البيانات محليًا في متصفحك (localStorage) ولا تُرسل إلى أي خادم.</p>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
